@@ -32,17 +32,27 @@ class ParcoursTest {
         for (e in app.database.dao().observerEntretiens().first()) Rappels.annuler(app, e.id)
         app.database.clearAllTables()
     }
-    @After fun nettoyer() = runBlocking {
+    @After fun nettoyer() = runBlocking<Unit> {
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(java.io.File(app.getExternalFilesDir(null), "verification-ecran.png"))
+        val sortie = java.io.File(app.externalMediaDirs.first(), "additional_test_output/verification-ecran.png")
+        sortie.parentFile!!.mkdirs()
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(sortie)
+        if (InstrumentationRegistry.getArguments().getString("conserverDonnees") == "true") return@runBlocking
         for (e in app.database.dao().observerEntretiens().first()) Rappels.annuler(app, e.id)
         app.database.clearAllTables()
         document?.let { app.contentResolver.delete(it, null, null) }
+        Unit
     }
-    private fun cliquer(texte: String) { compose.onNodeWithText(texte).performScrollTo().performClick() }
+    private fun cliquer(texte: String) {
+        if (compose.onAllNodesWithText("Fermer").fetchSemanticsNodes().isNotEmpty()) compose.onNodeWithText("Fermer").performClick()
+        compose.onNodeWithText(texte).performScrollTo().performClick()
+        compose.waitForIdle()
+    }
     private fun attendre(texte: String) {
         compose.waitUntil(10000) { compose.onAllNodesWithText(texte).fetchSemanticsNodes().isNotEmpty() }
     }
     private fun creerPDF(): String {
-        val nom = "CV_FICTIF_JobStarter.pdf"
+        val nom = "CV_FICTIF_JobStarter_${System.currentTimeMillis()}.pdf"
         val valeurs = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, nom)
             put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
@@ -103,6 +113,7 @@ class ParcoursTest {
         attendre("Rabat - entretien fictif")
         compose.onNodeWithText("Accueil").performClick()
         attendre("Bonjour Etudiant")
+        appareil.takeScreenshot(java.io.File(app.getExternalFilesDir(null), "verification-accueil.png"))
         assertEquals(1, runBlocking { app.database.dao().observerFavoris().first().size })
         assertEquals(StatutEntretien, runBlocking { app.database.dao().observerCandidatures().first().single().statut })
         compose.activityRule.scenario.recreate()

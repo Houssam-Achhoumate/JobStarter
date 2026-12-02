@@ -1,12 +1,16 @@
 package com.example.jobstarter.viewmodel
 
 import android.app.Application
+import android.content.Intent
+import androidx.core.content.ContextCompat
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.jobstarter.JobStarterApplication
+import com.example.jobstarter.BuildConfig
 import com.example.jobstarter.model.*
 import com.example.jobstarter.receiver.Rappels
+import com.example.jobstarter.service.TransfertCVService
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -15,11 +19,23 @@ class CandidaturesViewModel(application: Application) : AndroidViewModel(applica
     private val dao = (application as JobStarterApplication).database.dao()
     val candidatures = dao.observerCandidatures().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val entretiens = dao.observerEntretiens().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val progressionTransfert = TransfertCVService.progression
+    val transfertDisponible = BuildConfig.CV_UPLOAD_URL.isNotBlank()
     var message by mutableStateOf<String?>(null)
         private set
     var enregistrement by mutableStateOf(false)
         private set
     fun effacerMessage() { message = null }
+
+    fun transfererCV(id: Long) {
+        if (!transfertDisponible) { message = "Aucun serveur de transfert configuré."; return }
+        if (progressionTransfert.value != null) { message = "Attendez la fin du transfert en cours."; return }
+        try {
+            val contexte = getApplication<Application>()
+            val intent = Intent(contexte, TransfertCVService::class.java).putExtra("candidatureId", id).putExtra("url", BuildConfig.CV_UPLOAD_URL)
+            ContextCompat.startForegroundService(contexte, intent)
+        } catch (_: Exception) { message = "Impossible de démarrer le transfert. Gardez l'application ouverte et réessayez." }
+    }
 
     fun ajouter(offre: Offre, cvId: Long, date: Long, statut: String, commentaire: String, apres: (Long) -> Unit) {
         if (enregistrement) return

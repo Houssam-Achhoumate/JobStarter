@@ -15,6 +15,11 @@ class JobStarterApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        applicationScope.launch { database.dao().marquerTransfertsInterrompus() }
+        applicationScope.launch {
+            for (fichier in cacheDir.listFiles().orEmpty()) {
+                if (fichier.name.startsWith("transfert_cv_")) fichier.delete()
+            }
+            database.dao().marquerTransfertsInterrompus()
+        }
     }
 }

@@ -43,7 +43,7 @@ fun CVEcran(vm: ProfilViewModel) {
     val cvs by vm.cvs.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val selecteur = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.importerCV(uri) }
-    Page("Mes CV", "Les documents restent chez le fournisseur choisi. Seuls leur nom, leur URI et leur date sont enregistrés.") {
+    Page("Mes CV", "Vos PDF restent à l'emplacement choisi. Chaque import ajoute une version à votre liste et conserve les précédentes.") {
         Button(onClick = { selecteur.launch(arrayOf("application/pdf")) }, enabled = !vm.importEnCours, modifier = Modifier.fillMaxWidth()) { Text("Importer un PDF") }
         if (vm.importEnCours) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (cvs.isEmpty()) Information("Aucun CV importé. Ajoutez un PDF pour pouvoir suivre une candidature.")

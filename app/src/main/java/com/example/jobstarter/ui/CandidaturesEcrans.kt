@@ -65,6 +65,7 @@ fun DetailCandidatureEcran(id: Long, vm: CandidaturesViewModel, profilVM: Profil
     val entretiens by vm.entretiens.collectAsStateWithLifecycle()
     val cvs by profilVM.cvs.collectAsStateWithLifecycle()
     val c = candidatures.firstOrNull { it.id == id }
+    val progression by vm.progressionTransfert.collectAsStateWithLifecycle()
     if (c == null) { Page("Candidature") { Information("Chargement ou candidature indisponible.") }; return }
     var statut by rememberSaveable(id) { mutableStateOf(StatutCandidature.valueOf(c.statut).libelle) }
     var commentaire by rememberSaveable(id) { mutableStateOf(c.commentaire) }
@@ -81,6 +82,17 @@ fun DetailCandidatureEcran(id: Long, vm: CandidaturesViewModel, profilVM: Profil
         Champ("Commentaire", commentaire, lignes = 3) { commentaire = it }
         Button(onClick = { vm.modifier(id, StatutCandidature.entries.first { it.libelle == statut }.name, commentaire) }, modifier = Modifier.fillMaxWidth()) { Text("Enregistrer les modifications") }
         HorizontalDivider()
+        Text("Transfert du CV", style = MaterialTheme.typography.titleLarge)
+        Text("Ce transfert envoie le PDF au serveur local de démonstration. Il ne transmet pas votre candidature à une entreprise.", style = MaterialTheme.typography.bodyMedium)
+        if (c.messageTransfert.isNotBlank()) Information(c.messageTransfert, erreur = c.etatTransfert == "ECHEC")
+        val transfert = progression
+        if (transfert?.candidatureId == id) {
+            LinearProgressIndicator(progress = { transfert.pourcentage / 100f }, modifier = Modifier.fillMaxWidth())
+            Text("${transfert.pourcentage} % transférés · confirmation du serveur attendue")
+        }
+        if (!vm.transfertDisponible) Text("Aucun serveur de transfert configuré.")
+        OutlinedButton(onClick = { vm.transfererCV(id) }, enabled = vm.transfertDisponible && progression == null, modifier = Modifier.fillMaxWidth()) { Text("Transférer le CV vers le serveur de démonstration") }
+        HorizontalDivider()
         Text("Entretiens associés", style = MaterialTheme.typography.titleLarge)
         Button(onClick = { entretien(id) }) { Text("Programmer un entretien") }
         val associes = entretiens.filter { it.candidatureId == id }
@@ -92,7 +104,7 @@ fun DetailCandidatureEcran(id: Long, vm: CandidaturesViewModel, profilVM: Profil
             TextButton(onClick = { modifierEntretien(e.id) }) { Text("Modifier l'entretien") }
             TextButton(onClick = { vm.supprimerEntretien(e) }) { Text("Supprimer l'entretien") }
         }
-        TextButton(onClick = { confirmation = true }) { Text("Supprimer la candidature") }
+        TextButton(onClick = { confirmation = true }, enabled = c.etatTransfert != "EN_COURS") { Text("Supprimer la candidature") }
     }
     if (confirmation) AlertDialog(onDismissRequest = { confirmation = false }, title = { Text("Supprimer ce suivi ?") }, text = { Text("Les entretiens associés et leurs rappels seront également supprimés.") }, confirmButton = { TextButton(onClick = { confirmation = false; vm.supprimer(c, supprimer) }) { Text("Supprimer") } }, dismissButton = { TextButton(onClick = { confirmation = false }) { Text("Annuler") } })
 }

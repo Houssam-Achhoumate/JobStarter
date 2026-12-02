@@ -79,7 +79,7 @@ class OffresViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 plusDisponible = false
             } else {
-                if (BuildConfig.JOOBLE_API_KEY.isBlank()) { message = "Configurez JOOBLE_API_KEY dans local.properties, puis recompilez. La démonstration reste disponible."; return }
+                if (BuildConfig.JOOBLE_API_KEY.isBlank()) { message = "Les offres réelles ne sont pas configurées. Consultez le README ou activez la démonstration."; return }
                 val mots = mutableListOf<String>()
                 if (recherche.motCle.isNotBlank()) mots.add(recherche.motCle)
                 if (recherche.domaine != "Tous" && recherche.domaine != "Autre") mots.add(recherche.domaine)

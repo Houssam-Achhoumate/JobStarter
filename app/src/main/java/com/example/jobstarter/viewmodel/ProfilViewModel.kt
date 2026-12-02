@@ -57,7 +57,7 @@ class ProfilViewModel(application: Application) : AndroidViewModel(application) 
                     CV(nomFichier = nom, uri = uri.toString())
                 }
                 dao.insererCV(cv)
-                message = "Nouvelle version du CV importée. Les anciennes versions sont conservées."
+                message = "Nouvelle version du CV importée."
             } catch (erreur: IllegalArgumentException) { message = erreur.message ?: "Document non valide." }
             catch (_: Exception) { message = "Document inaccessible ou autorisation non conservable. Choisissez un autre PDF." }
             finally { importEnCours = false }

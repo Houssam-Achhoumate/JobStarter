@@ -29,9 +29,9 @@ fun JobStarterNavigation(profil: ProfilViewModel, offres: OffresViewModel, favor
     val messageProfil = profil.message
     val messageFavoris = favoris.message
     val messageCandidatures = candidatures.message
-    LaunchedEffect(messageProfil) { if (messageProfil != null) { snackbar.showSnackbar(messageProfil); profil.effacerMessage() } }
-    LaunchedEffect(messageFavoris) { if (messageFavoris != null) { snackbar.showSnackbar(messageFavoris); favoris.effacerMessage() } }
-    LaunchedEffect(messageCandidatures) { if (messageCandidatures != null) { snackbar.showSnackbar(messageCandidatures); candidatures.effacerMessage() } }
+    LaunchedEffect(messageProfil) { if (messageProfil != null) { snackbar.showSnackbar(messageProfil, actionLabel = "Fermer", duration = SnackbarDuration.Short); profil.effacerMessage() } }
+    LaunchedEffect(messageFavoris) { if (messageFavoris != null) { snackbar.showSnackbar(messageFavoris, actionLabel = "Fermer", duration = SnackbarDuration.Short); favoris.effacerMessage() } }
+    LaunchedEffect(messageCandidatures) { if (messageCandidatures != null) { snackbar.showSnackbar(messageCandidatures, actionLabel = "Fermer", duration = SnackbarDuration.Short); candidatures.effacerMessage() } }
     LaunchedEffect(candidatureDemandee) {
         if (candidatureDemandee != null) { nav.navigate("candidature/$candidatureDemandee") { launchSingleTop = true }; demandeTraitee() }
     }
@@ -48,11 +48,11 @@ fun JobStarterNavigation(profil: ProfilViewModel, offres: OffresViewModel, favor
         modifier = Modifier.imePadding(),
         topBar = { TopAppBar(title = { Text("JobStarter") }, navigationIcon = { if (route !in onglets.map { it.route }) TextButton(onClick = { nav.popBackStack() }) { Text("Retour") } }) },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 for (onglet in onglets) NavigationBarItem(selected = ongletActif == onglet.route, onClick = {
                     nav.navigate(onglet.route) {
-                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true; restoreState = true
+                        popUpTo(nav.graph.findStartDestination().id)
+                        launchSingleTop = true
                     }
                 }, icon = { Icon(painterResource(onglet.icone), contentDescription = null) }, label = { Text(onglet.titre) })
             }
