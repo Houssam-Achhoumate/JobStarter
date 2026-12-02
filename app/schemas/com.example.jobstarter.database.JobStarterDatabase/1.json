@@ -1,0 +1,379 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "a36d19f7cc32b14aff6d53d3b441c407",
+    "entities": [
+      {
+        "tableName": "Profil",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `nom` TEXT NOT NULL, `prenom` TEXT NOT NULL, `email` TEXT NOT NULL, `telephone` TEXT NOT NULL, `ville` TEXT NOT NULL, `competences` TEXT NOT NULL, `diplomes` TEXT NOT NULL, `formations` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nom",
+            "columnName": "nom",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "prenom",
+            "columnName": "prenom",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "email",
+            "columnName": "email",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "telephone",
+            "columnName": "telephone",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ville",
+            "columnName": "ville",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "competences",
+            "columnName": "competences",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "diplomes",
+            "columnName": "diplomes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "formations",
+            "columnName": "formations",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "CV",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nomFichier` TEXT NOT NULL, `uri` TEXT NOT NULL, `dateImportation` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nomFichier",
+            "columnName": "nomFichier",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "uri",
+            "columnName": "uri",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dateImportation",
+            "columnName": "dateImportation",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "Favori",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`offreId` TEXT NOT NULL, `titre` TEXT NOT NULL, `entreprise` TEXT NOT NULL, `localisation` TEXT NOT NULL, `description` TEXT NOT NULL, `typeContrat` TEXT NOT NULL, `domaine` TEXT NOT NULL, `lien` TEXT NOT NULL, `demonstration` INTEGER NOT NULL, PRIMARY KEY(`offreId`))",
+        "fields": [
+          {
+            "fieldPath": "offreId",
+            "columnName": "offreId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titre",
+            "columnName": "titre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "entreprise",
+            "columnName": "entreprise",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localisation",
+            "columnName": "localisation",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "description",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "typeContrat",
+            "columnName": "typeContrat",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "domaine",
+            "columnName": "domaine",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lien",
+            "columnName": "lien",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "demonstration",
+            "columnName": "demonstration",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "offreId"
+          ]
+        }
+      },
+      {
+        "tableName": "Candidature",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `offreId` TEXT NOT NULL, `titre` TEXT NOT NULL, `entreprise` TEXT NOT NULL, `localisation` TEXT NOT NULL, `description` TEXT NOT NULL, `lien` TEXT NOT NULL, `demonstration` INTEGER NOT NULL, `cvId` INTEGER NOT NULL, `dateEnvoi` INTEGER NOT NULL, `statut` TEXT NOT NULL, `commentaire` TEXT NOT NULL, `etatTransfert` TEXT NOT NULL, `progressionTransfert` INTEGER NOT NULL, `messageTransfert` TEXT NOT NULL, FOREIGN KEY(`cvId`) REFERENCES `CV`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "offreId",
+            "columnName": "offreId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titre",
+            "columnName": "titre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "entreprise",
+            "columnName": "entreprise",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localisation",
+            "columnName": "localisation",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "description",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lien",
+            "columnName": "lien",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "demonstration",
+            "columnName": "demonstration",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cvId",
+            "columnName": "cvId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dateEnvoi",
+            "columnName": "dateEnvoi",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "statut",
+            "columnName": "statut",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "commentaire",
+            "columnName": "commentaire",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "etatTransfert",
+            "columnName": "etatTransfert",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "progressionTransfert",
+            "columnName": "progressionTransfert",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "messageTransfert",
+            "columnName": "messageTransfert",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Candidature_cvId",
+            "unique": false,
+            "columnNames": [
+              "cvId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Candidature_cvId` ON `${TABLE_NAME}` (`cvId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "CV",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "cvId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "Entretien",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `candidatureId` INTEGER NOT NULL, `dateHeure` INTEGER NOT NULL, `lieu` TEXT NOT NULL, `notes` TEXT NOT NULL, `rappelEnvoye` INTEGER NOT NULL, FOREIGN KEY(`candidatureId`) REFERENCES `Candidature`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "candidatureId",
+            "columnName": "candidatureId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dateHeure",
+            "columnName": "dateHeure",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lieu",
+            "columnName": "lieu",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rappelEnvoye",
+            "columnName": "rappelEnvoye",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Entretien_candidatureId",
+            "unique": false,
+            "columnNames": [
+              "candidatureId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Entretien_candidatureId` ON `${TABLE_NAME}` (`candidatureId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Candidature",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "candidatureId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a36d19f7cc32b14aff6d53d3b441c407')"
+    ]
+  }
+}
