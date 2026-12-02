@@ -7,6 +7,7 @@ Vérifications effectuées le 2 décembre 2026. Les essais utilisent exclusiveme
 | Contrôle | Résultat |
 |---|---|
 | Compilation `assembleDebug` | Réussie |
+| Reconstruction depuis GitHub | Clone neuf de `main`, uniquement `sdk.dir` en configuration locale, puis `assembleDebug assembleRelease` réussis ; aucune clé API nécessaire |
 | Tests unitaires JVM | 8 tests réussis : exemple initial, contrat REST Jooble, données absentes, erreurs 403/429, réseau indisponible, filtres, octets et progression du transfert, confirmation de réception |
 | Android Lint | Réussi, aucune erreur ; avertissements non bloquants conservés, notamment suggestions de versions, de style et ressources générées inutilisées |
 | Serveur Python | 2 tests réussis : réception des octets et rejet d'entrées invalides |
@@ -77,4 +78,12 @@ La révocation est faite hors du processus de test, car Android peut arrêter l'
 
 ## Reconstruction depuis un clone
 
-Un collègue doit pouvoir cloner le dépôt, renseigner son propre SDK dans `local.properties` ou ouvrir le dossier dans Android Studio, puis exécuter `gradlew.bat assembleDebug`. La clé Jooble et le serveur Python restent facultatifs pour compiler et utiliser le mode Démonstration.
+Vérification réellement effectuée depuis un clone neuf de GitHub, avec un fichier `local.properties` contenant uniquement `sdk.dir`, sans clé Jooble ni configuration de transfert personnalisée :
+
+```powershell
+.\gradlew.bat assembleDebug assembleRelease
+```
+
+Résultat : `BUILD SUCCESSFUL`, 89 tâches exécutées en 3 min 26 s. Les APK debug et release ont été produits. La variante release n'est pas signée pour une distribution publique.
+
+Un collègue peut donc cloner le dépôt, renseigner son propre SDK dans `local.properties` ou ouvrir le dossier dans Android Studio, puis exécuter `gradlew.bat assembleDebug`. La clé Jooble et le serveur Python restent facultatifs pour compiler et utiliser le mode Démonstration.
