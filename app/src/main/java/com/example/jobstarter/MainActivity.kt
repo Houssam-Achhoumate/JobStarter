@@ -1,47 +1,57 @@
 package com.example.jobstarter
 
+import android.content.Intent
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.fragment.app.FragmentActivity
+import com.example.jobstarter.receiver.Rappels
+import com.example.jobstarter.ui.JobStarterNavigation
 import com.example.jobstarter.ui.theme.JobStarterTheme
+import com.example.jobstarter.viewmodel.*
+import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
+    override fun attachBaseContext(base: Context) {
+        val configuration = Configuration(base.resources.configuration)
+        configuration.setLocale(java.util.Locale.FRENCH)
+        super.attachBaseContext(base.createConfigurationContext(configuration))
+    }
+    private val profil: ProfilViewModel by viewModels()
+    private val offres: OffresViewModel by viewModels()
+    private val favoris: FavorisViewModel by viewModels()
+    private val candidatures: CandidaturesViewModel by viewModels()
+    private var candidatureDemandee by mutableStateOf<Long?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        lireDemande(intent)
         setContent {
             JobStarterTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                JobStarterNavigation(profil, offres, favoris, candidatures, candidatureDemandee) { candidatureDemandee = null }
             }
         }
     }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    JobStarterTheme {
-        Greeting("Android")
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        lireDemande(intent)
+    }
+    private fun lireDemande(intent: Intent) {
+        if (intent.hasExtra("candidatureId")) {
+            candidatureDemandee = intent.getLongExtra("candidatureId", -1).takeIf { it > 0 }
+            intent.removeExtra("candidatureId")
+        }
+    }
+    override fun onResume() {
+        super.onResume()
+        (application as JobStarterApplication).applicationScope.launch { Rappels.reprogrammer(this@MainActivity) }
     }
 }

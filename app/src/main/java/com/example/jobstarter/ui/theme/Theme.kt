@@ -10,6 +10,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
@@ -18,9 +19,15 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = Color(0xFF1565C0),
+    secondary = Color(0xFF426482),
+    primaryContainer = Color(0xFFE6F0FF),
+    onPrimaryContainer = Color(0xFF123A65),
+    background = Color(0xFFF6F8FC),
+    surface = Color.White,
+    surfaceVariant = Color(0xFFEDF2F8),
+    onBackground = Color(0xFF16283C),
+    onSurface = Color(0xFF16283C)
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),
@@ -35,9 +42,9 @@ private val LightColorScheme = lightColorScheme(
 
 @Composable
 fun JobStarterTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
