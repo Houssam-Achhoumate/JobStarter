@@ -26,3 +26,9 @@ documentation/
 server_demo/receptions/
 server_demo/__pycache__/
 verification_locale/
+*.zip
+*.pdf
+!exemples/CV_fictif.pdf
+*.db
+*.db-shm
+*.db-wal

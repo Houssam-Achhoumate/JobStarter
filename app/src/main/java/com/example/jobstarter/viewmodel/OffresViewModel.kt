@@ -54,10 +54,20 @@ class OffresViewModel(application: Application) : AndroidViewModel(application) 
         page = 1
         offres = emptyList()
         plusDisponible = false
+        chargement = true
+        dejaRecherche = false
+        message = null
         travail = viewModelScope.launch {
-            withContext(Dispatchers.IO) { historique.insererRecherche(derniereRecherche) }
-            actualiserHistorique()
-            chargerPage()
+            try {
+                withContext(Dispatchers.IO) { historique.insererRecherche(derniereRecherche) }
+                actualiserHistorique()
+                chargerPage()
+            } catch (annulation: CancellationException) { throw annulation }
+            catch (_: Exception) {
+                chargement = false
+                dejaRecherche = true
+                message = "Impossible d'enregistrer la recherche récente. Réessayez."
+            }
         }
     }
     fun chargerPlus() {

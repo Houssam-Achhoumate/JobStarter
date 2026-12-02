@@ -137,6 +137,8 @@ Les accès réseau, l'import de documents et SQLiteOpenHelper s'exécutent hors 
 
 Les schémas Room exportés sont versionnés dans `app/schemas`. Les bases sont en version 1 ; une future évolution de leur structure devra ajouter une migration explicite, sans effacement automatique des données.
 
+Git ignore les bases locales, les archives, les PDF et les fichiers de configuration privés. Seul `exemples/CV_fictif.pdf`, vérifié sans information personnelle, est explicitement conservé pour les essais.
+
 ### Fragment et rappels
 
 `MainActivity` hérite de `FragmentActivity`. Une destination Compose héberge `OffreDetailFragment` au moyen d'`AndroidFragment`. Ses arguments et la navigation sont conservés lors d'une rotation. Le reste de l'application reste en Compose.

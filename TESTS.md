@@ -13,6 +13,7 @@ Vérifications effectuées le 2 décembre 2026. Les essais utilisent exclusiveme
 | Room | Création et modification du profil, versions de CV, dédoublonnage et classement des favoris, associations, statut, entretien, suppression en cascade et réouverture de la base vérifiés |
 | SQLiteOpenHelper | Insertion, limite à 20, dédoublonnage, ordre, suppression et réouverture vérifiés |
 | Parcours UI Android 15 | Profil, vrai sélecteur PDF, autorisation persistante, recherche de démonstration, Fragment, favoris, candidature, statut, entretien, calendrier, statistiques et rotations réussis |
+| Filtres combinés | Mot-clé, ville, domaine et contrat vérifiés dans le ViewModel de recherche, avec résultat unique, résultat vide et historique SQLite |
 | Rappel réel | Une alarme Android a déclenché une notification ; vérification réussie sur émulateur |
 | Notifications refusées | Permission réellement révoquée entre deux processus ; entretien conservé, pas de notification et pas de plantage |
 | Arrêt du processus | Profil, CV, candidature et entretien conservés ; le PDF est toujours lisible avec son autorisation persistante |
