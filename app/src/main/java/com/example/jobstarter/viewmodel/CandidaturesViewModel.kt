@@ -19,6 +19,7 @@ class CandidaturesViewModel(application: Application) : AndroidViewModel(applica
     private val dao = (application as JobStarterApplication).database.dao()
     val candidatures = dao.observerCandidatures().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val entretiens = dao.observerEntretiens().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    fun candidatureAvecEntretiens(id: Long) = dao.observerCandidatureAvecEntretiens(id)
     val progressionTransfert = TransfertCVService.progression
     val transfertDisponible = BuildConfig.CV_UPLOAD_URL.isNotBlank()
     var message by mutableStateOf<String?>(null)

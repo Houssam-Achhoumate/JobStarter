@@ -19,6 +19,9 @@ interface JobStarterDao {
     @Query("UPDATE Favori SET domaine = :domaine WHERE offreId = :id") suspend fun classerFavori(id: String, domaine: String)
     @Query("SELECT * FROM Candidature ORDER BY dateEnvoi DESC, id DESC") fun observerCandidatures(): Flow<List<Candidature>>
     @Query("SELECT * FROM Candidature WHERE id = :id") suspend fun trouverCandidature(id: Long): Candidature?
+    @Transaction
+    @Query("SELECT * FROM Candidature WHERE id = :id")
+    fun observerCandidatureAvecEntretiens(id: Long): Flow<CandidatureAvecEntretiens?>
     @Insert suspend fun insererCandidature(candidature: Candidature): Long
     @Query("UPDATE Candidature SET statut = :statut, commentaire = :commentaire WHERE id = :id")
     suspend fun modifierCandidature(id: Long, statut: String, commentaire: String)

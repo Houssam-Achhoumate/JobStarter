@@ -1,9 +1,11 @@
 package com.example.jobstarter.model
 
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import androidx.room.Relation
 
 @Entity
 data class Profil(
@@ -95,6 +97,13 @@ data class Entretien(
     val lieu: String,
     val notes: String = "",
     val rappelEnvoye: Boolean = false
+)
+
+// Résultat de lecture (pas une table) : une candidature avec tous ses entretiens.
+data class CandidatureAvecEntretiens(
+    @Embedded val candidature: Candidature,
+    @Relation(parentColumn = "id", entityColumn = "candidatureId")
+    val entretiens: List<Entretien>
 )
 
 data class RechercheRecente(

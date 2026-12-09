@@ -61,10 +61,9 @@ fun NouvelleCandidatureEcran(offre: Offre, profilVM: ProfilViewModel, vm: Candid
 
 @Composable
 fun DetailCandidatureEcran(id: Long, vm: CandidaturesViewModel, profilVM: ProfilViewModel, entretien: (Long) -> Unit, modifierEntretien: (Long) -> Unit, supprimer: () -> Unit) {
-    val candidatures by vm.candidatures.collectAsStateWithLifecycle()
-    val entretiens by vm.entretiens.collectAsStateWithLifecycle()
+    val detail by remember(id) { vm.candidatureAvecEntretiens(id) }.collectAsStateWithLifecycle(initialValue = null)
     val cvs by profilVM.cvs.collectAsStateWithLifecycle()
-    val c = candidatures.firstOrNull { it.id == id }
+    val c = detail?.candidature
     val progression by vm.progressionTransfert.collectAsStateWithLifecycle()
     if (c == null) { Page("Candidature") { Information("Chargement ou candidature indisponible.") }; return }
     var statut by rememberSaveable(id) { mutableStateOf(StatutCandidature.valueOf(c.statut).libelle) }
@@ -95,7 +94,7 @@ fun DetailCandidatureEcran(id: Long, vm: CandidaturesViewModel, profilVM: Profil
         HorizontalDivider()
         Text("Entretiens associés", style = MaterialTheme.typography.titleLarge)
         Button(onClick = { entretien(id) }) { Text("Programmer un entretien") }
-        val associes = entretiens.filter { it.candidatureId == id }
+        val associes = detail?.entretiens.orEmpty().sortedBy { it.dateHeure }
         if (associes.isEmpty()) Text("Aucun entretien programmé.")
         for (e in associes) Carte {
             Text("${dateLisible(e.dateHeure)} à ${heureLisible(e.dateHeure)}")

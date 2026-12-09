@@ -36,6 +36,9 @@ class StockageTest {
             val id = dao.insererCandidature(Candidature(offreId = offre.id, titre = offre.titre, entreprise = offre.entreprise, localisation = offre.localisation, description = offre.description, lien = "", demonstration = true, cvId = cv1, dateEnvoi = 1))
             dao.modifierCandidature(id, StatutCandidature.ENTRETIEN.name, "Préparer la présentation")
             val entretien = dao.insererEntretien(Entretien(candidatureId = id, dateHeure = System.currentTimeMillis() + 7200000, lieu = "Rabat"))
+            val avec = dao.observerCandidatureAvecEntretiens(id).first()!!
+            assertEquals(id, avec.candidature.id)
+            assertEquals(1, avec.entretiens.size)
             dao.supprimerFavori(offre.id)
             assertEquals(cv1, dao.trouverCandidature(id)!!.cvId)
             assertEquals(2, dao.observerCV().first().size)
