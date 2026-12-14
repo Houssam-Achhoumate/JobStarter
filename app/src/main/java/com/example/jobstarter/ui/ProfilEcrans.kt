@@ -41,11 +41,12 @@ fun ProfilEcran(vm: ProfilViewModel, ouvrirCVs: () -> Unit) {
 @Composable
 fun CVEcran(vm: ProfilViewModel) {
     val cvs by vm.cvs.collectAsStateWithLifecycle()
+    val importEnCours by vm.importEnCours.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val selecteur = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.importerCV(uri) }
     Page("Mes CV", "Vos PDF restent à l'emplacement choisi. Chaque import ajoute une version à votre liste et conserve les précédentes.") {
-        Button(onClick = { selecteur.launch(arrayOf("application/pdf")) }, enabled = !vm.importEnCours, modifier = Modifier.fillMaxWidth()) { Text("Importer un PDF") }
-        if (vm.importEnCours) LinearProgressIndicator(Modifier.fillMaxWidth())
+        Button(onClick = { selecteur.launch(arrayOf("application/pdf")) }, enabled = !importEnCours, modifier = Modifier.fillMaxWidth()) { Text("Importer un PDF") }
+        if (importEnCours) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (cvs.isEmpty()) Information("Aucun CV importé. Ajoutez un PDF pour pouvoir suivre une candidature.")
         for ((index, cv) in cvs.withIndex()) Carte {
             Text(cv.nomFichier, style = MaterialTheme.typography.titleMedium)
@@ -53,7 +54,7 @@ fun CVEcran(vm: ProfilViewModel) {
             Text("Importé le ${dateLisible(cv.dateImportation)} à ${heureLisible(cv.dateImportation)}")
             Text("Version n° ${cv.id}", style = MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick = { ouvrirCV(context, cv.uri) }) { Text("Ouvrir le PDF") }
-            TextButton(onClick = { selecteur.launch(arrayOf("application/pdf")) }, enabled = !vm.importEnCours) { Text("Remplacer en conservant cette version") }
+            TextButton(onClick = { selecteur.launch(arrayOf("application/pdf")) }, enabled = !importEnCours) { Text("Remplacer en conservant cette version") }
         }
     }
 }

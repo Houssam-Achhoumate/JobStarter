@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.fragment.compose.AndroidFragment
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.*
 import com.example.jobstarter.R
@@ -26,9 +27,9 @@ fun JobStarterNavigation(profil: ProfilViewModel, offres: OffresViewModel, favor
     val route = entree?.destination?.route ?: "accueil"
     var selection by rememberSaveable { mutableStateOf<Bundle?>(null) }
     val snackbar = remember { SnackbarHostState() }
-    val messageProfil = profil.message
-    val messageFavoris = favoris.message
-    val messageCandidatures = candidatures.message
+    val messageProfil = profil.message.collectAsStateWithLifecycle().value
+    val messageFavoris = favoris.message.collectAsStateWithLifecycle().value
+    val messageCandidatures = candidatures.message.collectAsStateWithLifecycle().value
     LaunchedEffect(messageProfil) { if (messageProfil != null) { snackbar.showSnackbar(messageProfil, actionLabel = "Fermer", duration = SnackbarDuration.Short); profil.effacerMessage() } }
     LaunchedEffect(messageFavoris) { if (messageFavoris != null) { snackbar.showSnackbar(messageFavoris, actionLabel = "Fermer", duration = SnackbarDuration.Short); favoris.effacerMessage() } }
     LaunchedEffect(messageCandidatures) { if (messageCandidatures != null) { snackbar.showSnackbar(messageCandidatures, actionLabel = "Fermer", duration = SnackbarDuration.Short); candidatures.effacerMessage() } }

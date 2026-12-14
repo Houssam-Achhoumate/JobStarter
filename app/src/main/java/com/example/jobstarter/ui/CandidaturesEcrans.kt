@@ -35,6 +35,7 @@ fun CandidaturesEcran(vm: CandidaturesViewModel, ouvrir: (Long) -> Unit, calendr
 @Composable
 fun NouvelleCandidatureEcran(offre: Offre, profilVM: ProfilViewModel, vm: CandidaturesViewModel, ouvrirCVs: () -> Unit, apres: (Long) -> Unit) {
     val cvs by profilVM.cvs.collectAsStateWithLifecycle()
+    val enregistrement by vm.enregistrement.collectAsStateWithLifecycle()
     var cvId by rememberSaveable { mutableLongStateOf(0L) }
     var statut by rememberSaveable { mutableStateOf(StatutCandidature.ENVOYEE.libelle) }
     var commentaire by rememberSaveable { mutableStateOf("") }
@@ -54,7 +55,7 @@ fun NouvelleCandidatureEcran(offre: Offre, profilVM: ProfilViewModel, vm: Candid
             OutlinedButton(onClick = { choisirDate(context, LocalDate.parse(date)) { date = it.toString() } }) { Text("Date déclarée d'envoi : ${dateLisible(debutJour(LocalDate.parse(date)))}") }
             Choix("Statut", statut, StatutCandidature.entries.map { it.libelle }) { statut = it }
             Champ("Commentaire", commentaire, lignes = 3) { commentaire = it }
-            Button(onClick = { vm.ajouter(offre, cvId, debutJour(LocalDate.parse(date)), StatutCandidature.entries.first { it.libelle == statut }.name, commentaire, apres) }, enabled = cvId != 0L && !vm.enregistrement, modifier = Modifier.fillMaxWidth()) { Text("Enregistrer le suivi local") }
+            Button(onClick = { vm.ajouter(offre, cvId, debutJour(LocalDate.parse(date)), StatutCandidature.entries.first { it.libelle == statut }.name, commentaire, apres) }, enabled = cvId != 0L && !enregistrement, modifier = Modifier.fillMaxWidth()) { Text("Enregistrer le suivi local") }
         }
     }
 }

@@ -11,7 +11,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.jobstarter.api.ClientJooble
 import com.example.jobstarter.receiver.Rappels
+import com.example.jobstarter.repository.*
 import com.example.jobstarter.ui.JobStarterNavigation
 import com.example.jobstarter.ui.theme.JobStarterTheme
 import com.example.jobstarter.viewmodel.*
@@ -23,10 +27,21 @@ class MainActivity : FragmentActivity() {
         configuration.setLocale(java.util.Locale.FRENCH)
         super.attachBaseContext(base.createConfigurationContext(configuration))
     }
-    private val profil: ProfilViewModel by viewModels()
-    private val offres: OffresViewModel by viewModels()
-    private val favoris: FavorisViewModel by viewModels()
-    private val candidatures: CandidaturesViewModel by viewModels()
+    // Injection manuelle : chaque ViewModel reçoit son Repository par la Factory.
+    private val factory by lazy {
+        val app = application as JobStarterApplication
+        val dao = app.database.dao()
+        viewModelFactory {
+            initializer { ProfilViewModel(ProfilRepository(dao, app)) }
+            initializer { OffresViewModel(OffreRepository(ClientJooble.api, app.historique)) }
+            initializer { FavorisViewModel(FavoriRepository(dao)) }
+            initializer { CandidaturesViewModel(CandidatureRepository(dao, app)) }
+        }
+    }
+    private val profil: ProfilViewModel by viewModels { factory }
+    private val offres: OffresViewModel by viewModels { factory }
+    private val favoris: FavorisViewModel by viewModels { factory }
+    private val candidatures: CandidaturesViewModel by viewModels { factory }
     private var candidatureDemandee by mutableStateOf<Long?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {

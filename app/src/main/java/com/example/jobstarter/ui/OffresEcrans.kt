@@ -13,32 +13,40 @@ import com.example.jobstarter.viewmodel.*
 
 @Composable
 fun RechercheEcran(vm: OffresViewModel, ouvrirOffre: (Offre) -> Unit, ouvrirFavoris: () -> Unit) {
+    val demonstration by vm.demonstration.collectAsStateWithLifecycle()
+    val criteres by vm.criteres.collectAsStateWithLifecycle()
+    val offres by vm.offres.collectAsStateWithLifecycle()
+    val recentes by vm.recentes.collectAsStateWithLifecycle()
+    val chargement by vm.chargement.collectAsStateWithLifecycle()
+    val dejaRecherche by vm.dejaRecherche.collectAsStateWithLifecycle()
+    val plusDisponible by vm.plusDisponible.collectAsStateWithLifecycle()
+    val message by vm.message.collectAsStateWithLifecycle()
     Page("Trouver une opportunité", "Stages et emplois au Maroc.") {
         OutlinedButton(onClick = ouvrirFavoris, modifier = Modifier.fillMaxWidth()) { Text("Mes offres favorites") }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("Offres de démonstration")
-            Switch(checked = vm.demonstration, onCheckedChange = vm::changerMode)
+            Switch(checked = demonstration, onCheckedChange = vm::changerMode)
         }
-        Information(if (vm.demonstration) "DÉMONSTRATION : offres fictives, aucun appel à une API réelle." else "Source : Jooble Maroc. Le domaine complète les mots-clés ; le type filtre les résultats chargés.")
-        Champ("Mot-clé ou métier", vm.criteres.motCle) { vm.criteres = vm.criteres.copy(motCle = it) }
-        Champ("Ville au Maroc", vm.criteres.ville) { vm.criteres = vm.criteres.copy(ville = it) }
-        Choix("Domaine d'activité", vm.criteres.domaine, DOMAINES) { vm.criteres = vm.criteres.copy(domaine = it) }
-        Choix("Type de contrat", vm.criteres.typeContrat, TYPES_CONTRAT) { vm.criteres = vm.criteres.copy(typeContrat = it) }
-        Button(onClick = vm::rechercher, enabled = !vm.chargement, modifier = Modifier.fillMaxWidth()) { Text("Rechercher") }
-        if (vm.chargement) LinearProgressIndicator(Modifier.fillMaxWidth())
-        vm.message?.let { Information(it, erreur = true) }
-        if (vm.dejaRecherche && !vm.chargement && vm.offres.isEmpty() && vm.message == null) Information("Aucune offre dans les résultats chargés. Modifiez les critères ou chargez la page suivante.")
-        if (vm.offres.isNotEmpty()) Text("${vm.offres.size} offre(s) affichée(s)", style = MaterialTheme.typography.titleMedium)
-        for (offre in vm.offres) CarteOffre(offre) { ouvrirOffre(offre) }
-        if (vm.plusDisponible) OutlinedButton(onClick = vm::chargerPlus, enabled = !vm.chargement, modifier = Modifier.fillMaxWidth()) { Text("Charger plus") }
-        if (vm.recentes.isNotEmpty()) {
+        Information(if (demonstration) "DÉMONSTRATION : offres fictives, aucun appel à une API réelle." else "Source : Jooble Maroc. Le domaine complète les mots-clés ; le type filtre les résultats chargés.")
+        Champ("Mot-clé ou métier", criteres.motCle) { vm.changerCriteres(criteres.copy(motCle = it)) }
+        Champ("Ville au Maroc", criteres.ville) { vm.changerCriteres(criteres.copy(ville = it)) }
+        Choix("Domaine d'activité", criteres.domaine, DOMAINES) { vm.changerCriteres(criteres.copy(domaine = it)) }
+        Choix("Type de contrat", criteres.typeContrat, TYPES_CONTRAT) { vm.changerCriteres(criteres.copy(typeContrat = it)) }
+        Button(onClick = vm::rechercher, enabled = !chargement, modifier = Modifier.fillMaxWidth()) { Text("Rechercher") }
+        if (chargement) LinearProgressIndicator(Modifier.fillMaxWidth())
+        message?.let { Information(it, erreur = true) }
+        if (dejaRecherche && !chargement && offres.isEmpty() && message == null) Information("Aucune offre dans les résultats chargés. Modifiez les critères ou chargez la page suivante.")
+        if (offres.isNotEmpty()) Text("${offres.size} offre(s) affichée(s)", style = MaterialTheme.typography.titleMedium)
+        for (offre in offres) CarteOffre(offre) { ouvrirOffre(offre) }
+        if (plusDisponible) OutlinedButton(onClick = vm::chargerPlus, enabled = !chargement, modifier = Modifier.fillMaxWidth()) { Text("Charger plus") }
+        if (recentes.isNotEmpty()) {
             HorizontalDivider()
             Text("Recherches récentes", style = MaterialTheme.typography.titleLarge)
-            for (recherche in vm.recentes) Carte {
+            for (recherche in recentes) Carte {
                 Text("${recherche.motCle.ifBlank { "Tous les métiers" }} · ${recherche.ville.ifBlank { "Maroc" }}")
                 Text("${recherche.domaine} · ${recherche.typeContrat}", style = MaterialTheme.typography.bodySmall)
                 Row {
-                    TextButton(onClick = { vm.criteres = recherche; vm.rechercher() }) { Text("Relancer") }
+                    TextButton(onClick = { vm.changerCriteres(recherche); vm.rechercher() }) { Text("Relancer") }
                     TextButton(onClick = { vm.supprimerRecherche(recherche.id) }) { Text("Effacer") }
                 }
             }
