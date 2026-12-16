@@ -69,7 +69,6 @@ fun Carte(contenu: @Composable ColumnScope.() -> Unit) {
 fun CarteOffre(offre: Offre, ouvrir: () -> Unit) {
     Card(onClick = ouvrir, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (offre.demonstration) Text("DÉMONSTRATION · OFFRE FICTIVE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             Text(offre.titre, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(offre.entreprise, style = MaterialTheme.typography.bodyMedium)
             Text("${offre.localisation} · ${offre.typeContrat}", style = MaterialTheme.typography.bodySmall)

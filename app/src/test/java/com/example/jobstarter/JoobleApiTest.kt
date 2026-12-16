@@ -22,7 +22,6 @@ class JoobleApiTest {
             val offre = resultat.jobs!!.first().enOffre("Informatique")!!
             assertEquals("jooble-ma:1234567890123", offre.id)
             assertEquals("Stage", offre.typeContrat)
-            assertFalse(offre.demonstration)
         } finally { serveur.shutdown() }
     }
 

@@ -2,7 +2,7 @@
 
 Projet académique Android de recherche de stages et d'emplois, destiné aux étudiants et jeunes diplômés. L'application est en français, fonctionne avec un profil local unique et donne la priorité aux offres au Maroc.
 
-Le code suit une architecture MVVM courte, sans authentification, Firebase, Hilt ni backend métier. Les données personnelles restent sur l'appareil. Le transfert de CV est une démonstration locale distincte du suivi des candidatures.
+Le code suit une architecture MVVM courte, sans authentification, Firebase, Hilt ni backend métier. Les données personnelles restent sur l'appareil. Le CV est transféré vers un serveur local de démonstration lorsqu'une candidature est enregistrée.
 
 ## Fonctionnalités et exigences du sujet
 
@@ -16,7 +16,7 @@ Le code suit une architecture MVVM courte, sans authentification, Firebase, Hilt
 | F6 Entretiens | Programmation, modification, notes, chronologie et rappels Android | AlarmManager, BroadcastReceiver et notifications |
 | F7 Tableau de bord | Favoris, total des candidatures, répartition par statut et prochains entretiens | Compteurs calculés à partir de Room |
 | Détails d'une offre | Véritable `OffreDetailFragment` hébergé dans Compose | Fragment Android obligatoire |
-| Transfert du CV | Véritable `TransfertCVService`, progression et réception d'un PDF par un serveur local | Service Android de type `dataSync` |
+| Transfert du CV | Véritable `TransfertCVService`, lancé à l'enregistrement d'une candidature, avec progression | Service Android de type `dataSync` |
 
 Les quatre onglets **Accueil**, **Offres**, **Candidatures** et **Profil** donnent accès aux neuf écrans demandés. Les favoris se trouvent dans Offres, les CV dans Profil et le calendrier dans Candidatures ou Accueil.
 
@@ -58,9 +58,9 @@ JOOBLE_API_KEY=votre_cle_marocaine
 
 Synchroniser et reconstruire l'application. Le client appelle `POST https://ma.jooble.org/api/{cle}` avec des paramètres JSON. La clé n'est pas journalisée et ne doit jamais être ajoutée dans un fichier versionné.
 
-Sans clé, le mode **Démonstration** affiche six offres fictives marocaines. Un marquage reste visible dans les résultats, les favoris et les candidatures. Le commutateur de l'écran Offres permet de choisir le mode ; une erreur réseau ne transforme jamais silencieusement des données réelles en offres fictives.
+Sans clé, l'application utilise automatiquement six offres fictives marocaines (entreprises marquées « fictif ») et l'écran Offres l'indique. Avec une clé, seules les offres Jooble sont affichées ; en cas d'erreur (réseau, clé refusée), un message s'affiche, sans basculer vers les offres fictives. Pour revenir aux offres fictives, retirer la ligne `JOOBLE_API_KEY` puis reconstruire.
 
-Jooble renvoie notamment un titre, une entreprise, une localisation, un extrait de description, un type d'emploi et un lien. Il ne fournit pas de catégorie structurée dans cette réponse : le domaine complète donc les mots-clés de recherche. Le type filtre les résultats déjà chargés. **Charger plus** permet de consulter les pages suivantes. Les annonces sans type renseigné ne sont pas présentées comme des CDI ou des CDD.
+Jooble renvoie notamment un titre, une entreprise, une localisation, un extrait de description, un type d'emploi et un lien. Il ne fournit pas de catégorie structurée dans cette réponse : le domaine complète donc les mots-clés de recherche. Le type filtre les résultats reçus. Seule la première page de résultats (20 offres) est chargée. Les annonces sans type renseigné ne sont pas présentées comme des CDI ou des CDD.
 
 Le domaine des favoris est un classement local modifiable par l'utilisateur. Le lien de l'annonce permet d'accéder à sa description complète. Les offres peuvent conserver la langue d'origine de leur éditeur.
 
@@ -68,12 +68,11 @@ Le domaine des favoris est un classement local modifiable par l'utilisateur. Le 
 
 1. Enregistrer le profil dans **Profil**.
 2. Ouvrir **Gérer mes CV**, puis importer un PDF fictif depuis le sélecteur Android.
-3. Dans **Offres**, conserver le mode Démonstration et lancer une recherche.
-4. Ouvrir une offre dans son Fragment, l'ajouter aux favoris et enregistrer une candidature avec un CV.
+3. Dans **Offres**, lancer une recherche (offres fictives si aucune clé n'est configurée).
+4. Démarrer le serveur ci-dessous, ouvrir une offre dans son Fragment, l'ajouter aux favoris et enregistrer une candidature avec un CV : le transfert du CV démarre automatiquement.
 5. Modifier le statut, programmer un entretien et consulter sa chronologie.
-6. Autoriser les notifications et, pour un rappel précis, les alarmes et rappels Android.
+6. Autoriser les notifications pour recevoir le rappel.
 7. Consulter les compteurs mis à jour dans **Accueil**.
-8. Démarrer le serveur ci-dessous et transférer le CV depuis les détails d'une candidature.
 
 Un [PDF entièrement fictif d'une page](exemples/CV_fictif.pdf) est fourni pour les essais. Le copier dans les téléchargements de l'émulateur avant de le sélectionner dans l'application.
 
@@ -103,9 +102,9 @@ CV_UPLOAD_URL=http://10.0.2.2:8081/cv
 
 Le HTTP sans chiffrement est autorisé seulement vers les adresses locales déclarées dans la configuration **debug**. Le transfert n'est pas configuré dans la version release. L'adresse `10.0.2.2` est propre à l'émulateur et ne désigne pas le PC depuis un téléphone physique.
 
-Depuis une candidature, **Transférer le CV vers le serveur de démonstration** démarre un véritable Service de premier plan. Il ouvre l'URI du CV, prépare une copie temporaire privée, transmet ses octets et indique la progression dans une notification et dans l'écran. La réussite nécessite une confirmation du serveur, avec la taille reçue. La copie temporaire est ensuite supprimée ; un transfert interrompu peut être relancé manuellement.
+L'enregistrement d'une candidature démarre un véritable Service de premier plan. Il lit le PDF à partir de son URI, l'envoie au serveur et indique la progression dans une notification et dans l'écran de la candidature. Le résultat (« CV reçu » ou « Échec ») est affiché ; le bouton **Renvoyer le CV au serveur** permet de réessayer, par exemple si le serveur n'était pas lancé.
 
-L'état du transfert reste séparé du statut de candidature. **Le serveur local n'est pas une entreprise : aucun dépôt de candidature auprès d'un recruteur n'est réalisé.** Utiliser des documents fictifs pour les essais. Le serveur n'a ni compte utilisateur, ni base de données, ni autre API métier. L'arrêter avec `Ctrl+C`.
+L'état du transfert est gardé en mémoire et reste séparé du statut de candidature. **Le serveur local n'est pas une entreprise : aucun dépôt de candidature auprès d'un recruteur n'est réalisé.** Utiliser des documents fictifs pour les essais. Le serveur n'a ni compte utilisateur, ni base de données, ni autre API métier. L'arrêter avec `Ctrl+C`.
 
 ## Architecture et classes principales
 
@@ -113,19 +112,20 @@ Le principe MVVM utilisé est simple : l'écran affiche un état et appelle une 
 
 | Package ou classe | Rôle |
 |---|---|
-| `MainActivity` | Démarrage, interface Compose et ouverture d'une candidature depuis un rappel |
+| `MainActivity` | Démarrage, Factory des ViewModels et interface Compose |
 | `model` | Profil, CV, offre, favori, candidature, entretien, recherche et statuts |
 | `database/JobStarterDatabase` | Base Room, singleton et DAO annoté |
 | `database/DatabaseHelper` | Création et gestion classique de l'historique SQLite |
 | `api` | Requêtes Jooble, conversion des données et client HTTP du transfert |
 | `ProfilViewModel` | Profil et import des versions de CV |
-| `OffresViewModel` | Critères, résultats, pagination et recherches récentes |
+| `repository` | Accès aux données pour chaque ViewModel ; choix entre offres Jooble et offres fictives |
+| `OffresViewModel` | Critères, résultats et recherches récentes |
 | `FavorisViewModel` | Conservation et classement des offres |
-| `CandidaturesViewModel` | Candidatures, entretiens et lancement du transfert |
+| `CandidaturesViewModel` | Candidatures, entretiens et lancement automatique du transfert |
 | `ui` | Écrans Compose, navigation et composants communs |
 | `fragment/OffreDetailFragment` | Vrai Fragment Android, avec `onCreateView()` retournant une `ComposeView` |
-| `receiver` | Notifications de rappel et reprogrammation des alarmes |
-| `service/TransfertCVService` | Transfert en premier plan, `onStartCommand()`, `onBind()` et nettoyage dans `onDestroy()` |
+| `receiver` | Alarme et notification de rappel d'entretien |
+| `service/TransfertCVService` | Transfert en premier plan, `onStartCommand()`, `onBind()` et `onDestroy()` |
 | `server_demo` | Récepteur Python minimal et ses tests |
 
 Les accès réseau, l'import de documents et SQLiteOpenHelper s'exécutent hors du thread principal. Room utilise des méthodes suspendues pour les écritures et des `Flow` pour observer les données. Les champs des formulaires utilisent notamment `rememberSaveable`.
@@ -135,7 +135,7 @@ Les accès réseau, l'import de documents et SQLiteOpenHelper s'exécutent hors 
 - **Room :** cinq entités, avec clés étrangères CV → candidature et candidature → entretien. Les offres sont copiées seulement lorsqu'elles sont ajoutées aux favoris ou associées à une candidature. Aucun téléchargement complet du catalogue distant n'est stocké.
 - **SQLiteOpenHelper :** table `RechercheRecente`, requête `CREATE TABLE`, `ContentValues`, parcours de `Cursor`, insertion, consultation et suppression. Les vingt dernières combinaisons distinctes sont conservées.
 
-Les schémas Room exportés sont versionnés dans `app/schemas`. Les bases sont en version 1 ; une future évolution de leur structure devra ajouter une migration explicite, sans effacement automatique des données.
+Les schémas Room exportés sont versionnés dans `app/schemas`. Les bases sont en version 1. Le schéma a été simplifié pendant le développement sans changer de version : si une ancienne version de l'application est installée, la désinstaller avant d'installer la nouvelle.
 
 Git ignore les bases locales, les archives, les PDF et les fichiers de configuration privés. Seul `exemples/CV_fictif.pdf`, vérifié sans information personnelle, est explicitement conservé pour les essais.
 
@@ -143,7 +143,7 @@ Git ignore les bases locales, les archives, les PDF et les fichiers de configura
 
 `MainActivity` hérite de `FragmentActivity`. Une destination Compose héberge `OffreDetailFragment` au moyen d'`AndroidFragment`. Ses arguments et la navigation sont conservés lors d'une rotation. Le reste de l'application reste en Compose.
 
-Les rappels sont programmés une heure avant l'entretien, ou immédiatement si celui-ci commence dans moins d'une heure. Android 13 et plus nécessitent l'autorisation de notification. Sans accès aux alarmes exactes, le rappel est approximatif et l'interface le signale. La modification et la suppression d'un entretien mettent à jour son alarme. Un receiver prévoit la reprogrammation après redémarrage ou changement d'heure ; un arrêt forcé par Android exige la réouverture de l'application.
+Les rappels sont programmés avec `AlarmManager` une heure avant l'entretien, ou immédiatement si celui-ci commence dans moins d'une heure. Le titre et le lieu sont transmis dans l'`Intent`, puis `RappelReceiver` affiche la notification. Android 13 et plus nécessitent l'autorisation de notification. La modification et la suppression d'un entretien remplacent ou annulent son alarme. L'alarme n'est pas exacte (Android peut la décaler un peu) et elle est perdue si le téléphone redémarre.
 
 ### Dépendances ajoutées
 
@@ -181,4 +181,4 @@ Room, Retrofit, Storage Access Framework et l'intégration MVVM sont des complé
 - La description distante peut être abrégée et certaines informations peuvent être absentes.
 - Le transfert est réel vers le serveur local de démonstration, sans envoi à un recruteur.
 - Les données et autorisations d'URI sont locales à chaque installation ; GitHub partage le code, pas les profils ou CV.
-- Les notifications dépendent des autorisations et des règles d'économie d'énergie Android.
+- Les notifications dépendent des autorisations et des règles d'économie d'énergie Android ; les rappels ne sont pas reprogrammés après un redémarrage du téléphone.

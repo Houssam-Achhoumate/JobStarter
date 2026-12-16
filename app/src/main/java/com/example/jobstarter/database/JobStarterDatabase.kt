@@ -25,20 +25,13 @@ interface JobStarterDao {
     @Insert suspend fun insererCandidature(candidature: Candidature): Long
     @Query("UPDATE Candidature SET statut = :statut, commentaire = :commentaire WHERE id = :id")
     suspend fun modifierCandidature(id: Long, statut: String, commentaire: String)
-    @Query("UPDATE Candidature SET etatTransfert = :etat, progressionTransfert = :progression, messageTransfert = :message WHERE id = :id")
-    suspend fun modifierTransfert(id: Long, etat: String, progression: Int, message: String)
-    @Query("UPDATE Candidature SET etatTransfert = 'INTERROMPU', messageTransfert = 'Transfert interrompu. Vous pouvez réessayer.' WHERE etatTransfert = 'EN_COURS'")
-    suspend fun marquerTransfertsInterrompus()
     @Delete suspend fun supprimerCandidature(candidature: Candidature)
     @Query("SELECT * FROM Entretien ORDER BY dateHeure") fun observerEntretiens(): Flow<List<Entretien>>
     @Query("SELECT * FROM Entretien WHERE id = :id") suspend fun trouverEntretien(id: Long): Entretien?
     @Query("SELECT * FROM Entretien WHERE candidatureId = :id") suspend fun entretiensCandidature(id: Long): List<Entretien>
-    @Query("SELECT * FROM Entretien WHERE dateHeure > :maintenant AND rappelEnvoye = 0")
-    suspend fun entretiensARappeler(maintenant: Long): List<Entretien>
     @Insert suspend fun insererEntretien(entretien: Entretien): Long
     @Update suspend fun modifierEntretien(entretien: Entretien)
     @Delete suspend fun supprimerEntretien(entretien: Entretien)
-    @Query("UPDATE Entretien SET rappelEnvoye = 1 WHERE id = :id") suspend fun marquerRappelEnvoye(id: Long)
 }
 
 @Database(entities = [Profil::class, CV::class, Favori::class, Candidature::class, Entretien::class], version = 1, exportSchema = true)

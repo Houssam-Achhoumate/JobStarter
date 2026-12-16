@@ -17,12 +17,12 @@ fun Offre.versArguments(): Bundle = Bundle().also {
     it.putString("id", id); it.putString("titre", titre); it.putString("entreprise", entreprise)
     it.putString("localisation", localisation); it.putString("description", description)
     it.putString("typeContrat", typeContrat); it.putString("domaine", domaine)
-    it.putString("lien", lien); it.putBoolean("demonstration", demonstration)
+    it.putString("lien", lien)
 }
 fun Bundle.versOffre(): Offre = Offre(
     getString("id").orEmpty(), getString("titre").orEmpty(), getString("entreprise").orEmpty(),
     getString("localisation").orEmpty(), getString("description").orEmpty(), getString("typeContrat").orEmpty(),
-    getString("domaine") ?: "Autre", getString("lien").orEmpty(), getBoolean("demonstration")
+    getString("domaine") ?: "Autre", getString("lien").orEmpty()
 )
 
 class OffreDetailFragment : Fragment() {

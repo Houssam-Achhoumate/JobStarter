@@ -16,7 +16,7 @@ class CandidaturesViewModel(private val repo: CandidatureRepository) : ViewModel
     val candidatures = repo.candidatures.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val entretiens = repo.entretiens.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     fun candidatureAvecEntretiens(id: Long) = repo.candidatureAvecEntretiens(id)
-    val progressionTransfert = TransfertCVService.progression
+    val etatTransfert = TransfertCVService.etat
     val transfertDisponible = BuildConfig.CV_UPLOAD_URL.isNotBlank()
     private val _message = MutableStateFlow<String?>(null)
     val message = _message.asStateFlow()
@@ -25,11 +25,13 @@ class CandidaturesViewModel(private val repo: CandidatureRepository) : ViewModel
 
     fun effacerMessage() { _message.value = null }
 
-    fun transfererCV(id: Long) {
-        if (!transfertDisponible) { _message.value = "Aucun serveur de transfert configuré."; return }
-        if (progressionTransfert.value != null) { _message.value = "Attendez la fin du transfert en cours."; return }
-        try { repo.demarrerTransfert(id, BuildConfig.CV_UPLOAD_URL) }
-        catch (_: Exception) { _message.value = "Impossible de démarrer le transfert. Gardez l'application ouverte et réessayez." }
+    // Démarre le Service qui envoie le CV de la candidature au serveur.
+    fun transfererCV(candidatureId: Long, cvId: Long) {
+        if (!transfertDisponible || etatTransfert.value?.enCours == true) return
+        viewModelScope.launch {
+            try { repo.demarrerTransfert(candidatureId, cvId, BuildConfig.CV_UPLOAD_URL) }
+            catch (_: Exception) { _message.value = "Impossible de démarrer le transfert du CV." }
+        }
     }
 
     fun ajouter(offre: Offre, cvId: Long, date: Long, statut: String, commentaire: String, apres: (Long) -> Unit) {
@@ -40,9 +42,11 @@ class CandidaturesViewModel(private val repo: CandidatureRepository) : ViewModel
                 if (!repo.cvExiste(cvId)) { _message.value = "Importez et sélectionnez un CV avant d'enregistrer."; return@launch }
                 val candidature = Candidature(offreId = offre.id, titre = offre.titre, entreprise = offre.entreprise,
                     localisation = offre.localisation, description = offre.description, lien = offre.lien,
-                    demonstration = offre.demonstration, cvId = cvId, dateEnvoi = date, statut = statut, commentaire = commentaire.trim())
+                    cvId = cvId, dateEnvoi = date, statut = statut, commentaire = commentaire.trim())
                 val id = repo.inserer(candidature)
-                _message.value = "Suivi local enregistré. Aucun dossier n'a été envoyé à une entreprise."
+                _message.value = "Candidature enregistrée."
+                // Le sujet demande le transfert du CV lorsqu'une candidature est envoyée.
+                transfererCV(id, cvId)
                 apres(id)
             } catch (_: Exception) { _message.value = "Impossible d'enregistrer la candidature." }
             finally { _enregistrement.value = false }

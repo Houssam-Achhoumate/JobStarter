@@ -1,6 +1,21 @@
 # Vérifications de JobStarter
 
-Vérifications effectuées le 2 décembre 2026. Les essais utilisent exclusivement des profils, offres et documents fictifs.
+Vérifications initiales effectuées le 2 décembre 2026. Les essais utilisent exclusivement des profils, offres et documents fictifs.
+
+## Après la simplification du 16 décembre 2026
+
+Le transfert du CV, les rappels, la recherche et le mode démonstration ont été simplifiés. Résultats sur l'émulateur Medium_Phone (API 37), avec le serveur Python lancé :
+
+| Contrôle | Résultat |
+|---|---|
+| `assembleDebug` et compilation des tests Android | Réussis |
+| Tests unitaires JVM | 8 réussis (API Jooble, filtres, octets et progression du transfert, erreur serveur) |
+| Tests Android | 7 réussis, 1 ignoré volontairement (persistance après arrêt du processus) : stockage Room et SQLite, filtres, parcours complet, rappel réel, vrai Service avec serveur Python puis serveur indisponible |
+| Parcours complet | Exécuté sans clé Jooble (offres fictives), la clé ayant été désactivée seulement pendant le test |
+| Appel réel à Jooble | La clé configurée localement est refusée par Jooble (HTTP 403) ; l'application affiche alors un message d'erreur |
+
+Les lignes ci-dessous décrivent les vérifications initiales ; celles concernant les alarmes exactes, la reprogrammation après redémarrage et la confirmation de taille par le serveur ne s'appliquent plus.
+
 
 ## Résultats constatés
 
@@ -73,7 +88,7 @@ La révocation est faite hors du processus de test, car Android peut arrêter l'
 - L'image Android 17 initiale présentait des blocages de son interface système, notamment dans le sélecteur de documents. Elle n'est pas utilisée comme preuve d'un parcours UI complet réussi.
 - Les tests Room, SQLite et une notification réelle ont également réussi sur l'appareil Android 17 avant le passage à Android 15.
 - Aucun appel authentifié réel à Jooble Maroc n'a été exécuté : aucune clé marocaine n'était configurée. Le client REST est testé avec un véritable serveur HTTP de test, et non avec des offres fictives présentées comme des résultats distants.
-- Le redémarrage complet de l'appareil, les différentes politiques d'économie d'énergie et l'exécution sur API 26 n'ont pas été vérifiés en conditions réelles. La reprogrammation des rappels est implémentée ; la compatibilité minimale bénéficie des contrôles de compilation et de Lint.
+- Le redémarrage complet de l'appareil, les différentes politiques d'économie d'énergie et l'exécution sur API 26 n'ont pas été vérifiés en conditions réelles. La compatibilité minimale bénéficie des contrôles de compilation et de Lint.
 - L'ouverture du PDF avec toutes les applications tierces n'a pas été testée. Le sélecteur, l'import, la lecture du document et la conservation de son accès ont été vérifiés.
 
 ## Reconstruction depuis un clone

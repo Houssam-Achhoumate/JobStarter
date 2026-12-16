@@ -21,7 +21,7 @@ private val onglets = listOf(Onglet("accueil", "Accueil", R.drawable.ic_accueil)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun JobStarterNavigation(profil: ProfilViewModel, offres: OffresViewModel, favoris: FavorisViewModel, candidatures: CandidaturesViewModel, candidatureDemandee: Long?, demandeTraitee: () -> Unit) {
+fun JobStarterNavigation(profil: ProfilViewModel, offres: OffresViewModel, favoris: FavorisViewModel, candidatures: CandidaturesViewModel) {
     val nav = rememberNavController()
     val entree by nav.currentBackStackEntryAsState()
     val route = entree?.destination?.route ?: "accueil"
@@ -33,9 +33,6 @@ fun JobStarterNavigation(profil: ProfilViewModel, offres: OffresViewModel, favor
     LaunchedEffect(messageProfil) { if (messageProfil != null) { snackbar.showSnackbar(messageProfil, actionLabel = "Fermer", duration = SnackbarDuration.Short); profil.effacerMessage() } }
     LaunchedEffect(messageFavoris) { if (messageFavoris != null) { snackbar.showSnackbar(messageFavoris, actionLabel = "Fermer", duration = SnackbarDuration.Short); favoris.effacerMessage() } }
     LaunchedEffect(messageCandidatures) { if (messageCandidatures != null) { snackbar.showSnackbar(messageCandidatures, actionLabel = "Fermer", duration = SnackbarDuration.Short); candidatures.effacerMessage() } }
-    LaunchedEffect(candidatureDemandee) {
-        if (candidatureDemandee != null) { nav.navigate("candidature/$candidatureDemandee") { launchSingleTop = true }; demandeTraitee() }
-    }
     fun ouvrirOffre(offre: Offre) { selection = offre.versArguments(); nav.navigate("detail-offre") }
     fun ouvrirCandidature(id: Long) { nav.navigate("candidature/$id") }
     fun modifierEntretien(id: Long) { nav.navigate("entretien/0/$id") }

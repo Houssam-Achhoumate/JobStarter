@@ -5,8 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.core.content.ContextCompat
-import com.example.jobstarter.api.JoobleApi
-import com.example.jobstarter.api.RechercheJooble
+import com.example.jobstarter.api.*
 import com.example.jobstarter.database.DatabaseHelper
 import com.example.jobstarter.database.JobStarterDao
 import com.example.jobstarter.model.*
@@ -68,10 +67,9 @@ class CandidatureRepository(private val dao: JobStarterDao, private val context:
 
     // Enregistre l'entretien, programme son rappel et indique si les notifications sont autorisées.
     suspend fun enregistrerEntretien(entretien: Entretien): Boolean {
-        val ancien = if (entretien.id != 0L) dao.trouverEntretien(entretien.id) else null
-        val nouveau = entretien.copy(rappelEnvoye = ancien != null && ancien.dateHeure == entretien.dateHeure && ancien.rappelEnvoye)
-        val id = if (nouveau.id == 0L) dao.insererEntretien(nouveau) else { dao.modifierEntretien(nouveau); nouveau.id }
-        Rappels.programmer(context, nouveau.copy(id = id))
+        val id = if (entretien.id == 0L) dao.insererEntretien(entretien) else { dao.modifierEntretien(entretien); entretien.id }
+        val titre = dao.trouverCandidature(entretien.candidatureId)?.titre.orEmpty()
+        Rappels.programmer(context, entretien.copy(id = id), titre)
         return Rappels.notificationsAutorisees(context)
     }
 
@@ -80,14 +78,36 @@ class CandidatureRepository(private val dao: JobStarterDao, private val context:
         Rappels.annuler(context, entretien.id)
     }
 
-    fun demarrerTransfert(id: Long, url: String) {
-        val intent = Intent(context, TransfertCVService::class.java).putExtra("candidatureId", id).putExtra("url", url)
+    // Retrouve l'adresse du CV puis démarre le Service de transfert.
+    suspend fun demarrerTransfert(candidatureId: Long, cvId: Long, url: String) {
+        val cv = dao.trouverCV(cvId) ?: return
+        val intent = Intent(context, TransfertCVService::class.java)
+            .putExtra("candidatureId", candidatureId).putExtra("uri", cv.uri).putExtra("url", url)
         ContextCompat.startForegroundService(context, intent)
     }
 }
 
-class OffreRepository(private val api: JoobleApi, private val historique: DatabaseHelper) {
-    suspend fun rechercher(cle: String, recherche: RechercheJooble) = api.rechercher(cle, recherche)
+// Sans clé API, les offres viennent de la liste de démonstration ; sinon de l'API Jooble.
+class OffreRepository(private val api: JoobleApi, private val historique: DatabaseHelper, private val cleApi: String) {
+    val demonstration = cleApi.isBlank()
+
+    suspend fun rechercher(recherche: RechercheRecente): List<Offre> {
+        if (demonstration) {
+            return OffresDemonstration.offres.filter {
+                texteNormalise("${it.titre} ${it.description}").contains(texteNormalise(recherche.motCle)) &&
+                    texteNormalise(it.localisation).contains(texteNormalise(recherche.ville)) &&
+                    (recherche.domaine == "Tous" || it.domaine == recherche.domaine) && correspondType(it, recherche.typeContrat)
+            }
+        }
+        // Jooble n'a pas de filtre « domaine » : le domaine est ajouté aux mots-clés.
+        val mots = mutableListOf<String>()
+        if (recherche.motCle.isNotBlank()) mots.add(recherche.motCle)
+        if (recherche.domaine != "Tous" && recherche.domaine != "Autre") mots.add(recherche.domaine)
+        if (recherche.typeContrat == "Stage") mots.add("stage")
+        val reponse = api.rechercher(cleApi, RechercheJooble(mots.joinToString(" ").ifBlank { "emploi" }, recherche.ville.ifBlank { "Maroc" }))
+        return reponse.jobs.orEmpty().mapNotNull { it.enOffre(recherche.domaine) }.filter { correspondType(it, recherche.typeContrat) }
+    }
+
     suspend fun recentes() = withContext(Dispatchers.IO) { historique.getAllRecherches() }
     suspend fun insererRecherche(recherche: RechercheRecente) = withContext(Dispatchers.IO) { historique.insererRecherche(recherche) }
     suspend fun supprimerRecherche(id: Long) = withContext(Dispatchers.IO) { historique.supprimerRecherche(id) }

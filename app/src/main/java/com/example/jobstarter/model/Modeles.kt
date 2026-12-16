@@ -37,8 +37,7 @@ data class Offre(
     val description: String,
     val typeContrat: String,
     val domaine: String = "Autre",
-    val lien: String = "",
-    val demonstration: Boolean = false
+    val lien: String = ""
 )
 
 @Entity
@@ -50,14 +49,13 @@ data class Favori(
     val description: String,
     val typeContrat: String,
     val domaine: String,
-    val lien: String,
-    val demonstration: Boolean
+    val lien: String
 ) {
-    fun enOffre() = Offre(offreId, titre, entreprise, localisation, description, typeContrat, domaine, lien, demonstration)
+    fun enOffre() = Offre(offreId, titre, entreprise, localisation, description, typeContrat, domaine, lien)
 }
 
 fun Offre.enFavori(domaineChoisi: String) = Favori(
-    id, titre, entreprise, localisation, description, typeContrat, domaineChoisi, lien, demonstration
+    id, titre, entreprise, localisation, description, typeContrat, domaineChoisi, lien
 )
 
 enum class StatutCandidature(val libelle: String) {
@@ -76,14 +74,10 @@ data class Candidature(
     val localisation: String,
     val description: String,
     val lien: String,
-    val demonstration: Boolean,
     val cvId: Long,
     val dateEnvoi: Long,
     val statut: String = StatutCandidature.ENVOYEE.name,
-    val commentaire: String = "",
-    val etatTransfert: String = "NON_DEMANDE",
-    val progressionTransfert: Int = 0,
-    val messageTransfert: String = ""
+    val commentaire: String = ""
 )
 
 @Entity(
@@ -95,8 +89,7 @@ data class Entretien(
     val candidatureId: Long,
     val dateHeure: Long,
     val lieu: String,
-    val notes: String = "",
-    val rappelEnvoye: Boolean = false
+    val notes: String = ""
 )
 
 // Résultat de lecture (pas une table) : une candidature avec tous ses entretiens.

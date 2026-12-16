@@ -20,13 +20,13 @@ class FiltresTest {
         val app = ApplicationProvider.getApplicationContext<JobStarterApplication>()
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         lateinit var vm: OffresViewModel
-        instrumentation.runOnMainSync { vm = OffresViewModel(OffreRepository(ClientJooble.api, app.historique)); vm.changerMode(true) }
+        instrumentation.runOnMainSync { vm = OffresViewModel(OffreRepository(ClientJooble.api, app.historique, "")) }
         fun rechercher(criteres: RechercheRecente) {
             instrumentation.runOnMainSync { vm.changerCriteres(criteres); vm.rechercher() }
             val limite = SystemClock.elapsedRealtime() + 10000
             var termine = false
             while (!termine && SystemClock.elapsedRealtime() < limite) {
-                instrumentation.runOnMainSync { termine = vm.dejaRecherche.value && !vm.chargement.value }
+                instrumentation.runOnMainSync { termine = !vm.chargement.value }
                 if (!termine) SystemClock.sleep(100)
             }
             assertTrue("La recherche doit se terminer", termine)

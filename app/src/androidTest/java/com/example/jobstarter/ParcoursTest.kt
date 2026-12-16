@@ -92,8 +92,9 @@ class ParcoursTest {
         assertTrue(app.contentResolver.persistedUriPermissions.any { it.uri.toString() == cv.uri && it.isReadPermission })
         compose.onNodeWithText("Offres").performClick()
         cliquer("Rechercher")
-        attendre("Stage développeur Android Kotlin")
-        cliquer("Stage développeur Android Kotlin")
+        // Fonctionne avec les offres de démonstration comme avec l'API réelle : on ouvre la première offre.
+        compose.waitUntil(30000) { compose.onAllNodes(carteOffre).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodes(carteOffre).onFirst().performScrollTo().performClick()
         attendre("Description")
         compose.runOnIdle { assertTrue(compose.activity.supportFragmentManager.fragments.any { it is OffreDetailFragment }) }
         cliquer("Ajouter aux favoris")
@@ -121,7 +122,7 @@ class ParcoursTest {
         app.contentResolver.openInputStream(android.net.Uri.parse(cv.uri))!!.use { assertEquals('%'.code, it.read()) }
         compose.onNodeWithText("Offres").performClick()
         cliquer("Mes offres favorites")
-        cliquer("Stage développeur Android Kotlin")
+        compose.onAllNodes(carteOffre).onFirst().performScrollTo().performClick()
         attendre("Retirer des favoris")
         compose.activityRule.scenario.recreate()
         attendre("Retirer des favoris")
@@ -129,6 +130,9 @@ class ParcoursTest {
         attendre("Ajouter aux favoris")
         assertTrue(runBlocking { app.database.dao().observerFavoris().first().isEmpty() })
     }
+
+    // Une carte d'offre est cliquable et affiche « ville · type de contrat ».
+    private val carteOffre = hasClickAction() and hasText(" · ", substring = true)
 
     companion object { private const val StatutEntretien = "ENTRETIEN" }
 }

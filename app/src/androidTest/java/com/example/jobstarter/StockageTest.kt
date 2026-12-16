@@ -33,7 +33,7 @@ class StockageTest {
             assertEquals(1, dao.observerFavoris().first().size)
             dao.classerFavori(offre.id, "Autre")
             assertEquals("Autre", dao.observerFavoris().first().single().domaine)
-            val id = dao.insererCandidature(Candidature(offreId = offre.id, titre = offre.titre, entreprise = offre.entreprise, localisation = offre.localisation, description = offre.description, lien = "", demonstration = true, cvId = cv1, dateEnvoi = 1))
+            val id = dao.insererCandidature(Candidature(offreId = offre.id, titre = offre.titre, entreprise = offre.entreprise, localisation = offre.localisation, description = offre.description, lien = "", cvId = cv1, dateEnvoi = 1))
             dao.modifierCandidature(id, StatutCandidature.ENTRETIEN.name, "Préparer la présentation")
             val entretien = dao.insererEntretien(Entretien(candidatureId = id, dateHeure = System.currentTimeMillis() + 7200000, lieu = "Rabat"))
             val avec = dao.observerCandidatureAvecEntretiens(id).first()!!

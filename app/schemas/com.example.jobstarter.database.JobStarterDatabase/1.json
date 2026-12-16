@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "a36d19f7cc32b14aff6d53d3b441c407",
+    "identityHash": "ad2c0be9a8f934b942c58fbb2d1379ab",
     "entities": [
       {
         "tableName": "Profil",
@@ -108,7 +108,7 @@
       },
       {
         "tableName": "Favori",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`offreId` TEXT NOT NULL, `titre` TEXT NOT NULL, `entreprise` TEXT NOT NULL, `localisation` TEXT NOT NULL, `description` TEXT NOT NULL, `typeContrat` TEXT NOT NULL, `domaine` TEXT NOT NULL, `lien` TEXT NOT NULL, `demonstration` INTEGER NOT NULL, PRIMARY KEY(`offreId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`offreId` TEXT NOT NULL, `titre` TEXT NOT NULL, `entreprise` TEXT NOT NULL, `localisation` TEXT NOT NULL, `description` TEXT NOT NULL, `typeContrat` TEXT NOT NULL, `domaine` TEXT NOT NULL, `lien` TEXT NOT NULL, PRIMARY KEY(`offreId`))",
         "fields": [
           {
             "fieldPath": "offreId",
@@ -157,12 +157,6 @@
             "columnName": "lien",
             "affinity": "TEXT",
             "notNull": true
-          },
-          {
-            "fieldPath": "demonstration",
-            "columnName": "demonstration",
-            "affinity": "INTEGER",
-            "notNull": true
           }
         ],
         "primaryKey": {
@@ -174,7 +168,7 @@
       },
       {
         "tableName": "Candidature",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `offreId` TEXT NOT NULL, `titre` TEXT NOT NULL, `entreprise` TEXT NOT NULL, `localisation` TEXT NOT NULL, `description` TEXT NOT NULL, `lien` TEXT NOT NULL, `demonstration` INTEGER NOT NULL, `cvId` INTEGER NOT NULL, `dateEnvoi` INTEGER NOT NULL, `statut` TEXT NOT NULL, `commentaire` TEXT NOT NULL, `etatTransfert` TEXT NOT NULL, `progressionTransfert` INTEGER NOT NULL, `messageTransfert` TEXT NOT NULL, FOREIGN KEY(`cvId`) REFERENCES `CV`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `offreId` TEXT NOT NULL, `titre` TEXT NOT NULL, `entreprise` TEXT NOT NULL, `localisation` TEXT NOT NULL, `description` TEXT NOT NULL, `lien` TEXT NOT NULL, `cvId` INTEGER NOT NULL, `dateEnvoi` INTEGER NOT NULL, `statut` TEXT NOT NULL, `commentaire` TEXT NOT NULL, FOREIGN KEY(`cvId`) REFERENCES `CV`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
         "fields": [
           {
             "fieldPath": "id",
@@ -219,12 +213,6 @@
             "notNull": true
           },
           {
-            "fieldPath": "demonstration",
-            "columnName": "demonstration",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
             "fieldPath": "cvId",
             "columnName": "cvId",
             "affinity": "INTEGER",
@@ -245,24 +233,6 @@
           {
             "fieldPath": "commentaire",
             "columnName": "commentaire",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "etatTransfert",
-            "columnName": "etatTransfert",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "progressionTransfert",
-            "columnName": "progressionTransfert",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "messageTransfert",
-            "columnName": "messageTransfert",
             "affinity": "TEXT",
             "notNull": true
           }
@@ -300,7 +270,7 @@
       },
       {
         "tableName": "Entretien",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `candidatureId` INTEGER NOT NULL, `dateHeure` INTEGER NOT NULL, `lieu` TEXT NOT NULL, `notes` TEXT NOT NULL, `rappelEnvoye` INTEGER NOT NULL, FOREIGN KEY(`candidatureId`) REFERENCES `Candidature`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `candidatureId` INTEGER NOT NULL, `dateHeure` INTEGER NOT NULL, `lieu` TEXT NOT NULL, `notes` TEXT NOT NULL, FOREIGN KEY(`candidatureId`) REFERENCES `Candidature`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -330,12 +300,6 @@
             "fieldPath": "notes",
             "columnName": "notes",
             "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "rappelEnvoye",
-            "columnName": "rappelEnvoye",
-            "affinity": "INTEGER",
             "notNull": true
           }
         ],
@@ -373,7 +337,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a36d19f7cc32b14aff6d53d3b441c407')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ad2c0be9a8f934b942c58fbb2d1379ab')"
     ]
   }
 }

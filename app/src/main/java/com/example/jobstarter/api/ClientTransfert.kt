@@ -1,50 +1,35 @@
 package com.example.jobstarter.api
 
-import com.google.gson.Gson
-import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody
 import okio.BufferedSink
-import java.io.File
 import java.io.IOException
-import java.util.concurrent.TimeUnit
 
+// Envoie les octets du PDF au serveur en indiquant la progression (0 à 100).
 class ClientTransfert {
-    private val client = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS)
-        .callTimeout(60, TimeUnit.SECONDS).retryOnConnectionFailure(false).build()
-    @Volatile private var appel: Call? = null
+    private val client = OkHttpClient()
 
-    fun envoyer(fichier: File, url: String, progression: (Int) -> Unit) {
+    fun envoyer(octets: ByteArray, url: String, progression: (Int) -> Unit) {
         val corps = object : RequestBody() {
             override fun contentType() = "application/pdf".toMediaType()
-            override fun contentLength() = fichier.length()
+            override fun contentLength() = octets.size.toLong()
             override fun writeTo(sink: BufferedSink) {
-                val tampon = ByteArray(16 * 1024)
-                var total = 0L
-                var derniereProgression = -1
-                fichier.inputStream().use { entree ->
-                    var nombre = entree.read(tampon)
-                    while (nombre != -1) {
-                        sink.write(tampon, 0, nombre)
-                        total += nombre
-                        val pourcentage = (total * 100 / fichier.length()).toInt()
-                        if (pourcentage != derniereProgression) { progression(pourcentage); derniereProgression = pourcentage }
-                        nombre = entree.read(tampon)
-                    }
+                var envoye = 0
+                var dernierPourcentage = -1
+                while (envoye < octets.size) {
+                    val taillePaquet = minOf(16 * 1024, octets.size - envoye)
+                    sink.write(octets, envoye, taillePaquet)
+                    envoye += taillePaquet
+                    val pourcentage = (envoye * 100L / octets.size).toInt()
+                    if (pourcentage != dernierPourcentage) { progression(pourcentage); dernierPourcentage = pourcentage }
                 }
             }
         }
         val requete = Request.Builder().url(url).post(corps).build()
-        val transfert = client.newCall(requete)
-        appel = transfert
-        try {
-            transfert.execute().use { reponse ->
-                if (!reponse.isSuccessful) throw IOException("Le serveur a refusé le PDF (HTTP ${reponse.code}).")
-                val recu = Gson().fromJson(reponse.body?.string().orEmpty(), RecuCV::class.java)
-                if (recu == null || !recu.recu || recu.taille != fichier.length()) throw IOException("La réception du PDF n'a pas été confirmée.")
-            }
-        } finally { appel = null }
+        client.newCall(requete).execute().use { reponse ->
+            if (!reponse.isSuccessful) throw IOException("Le serveur a refusé le PDF (HTTP ${reponse.code}).")
+        }
     }
-
-    fun annuler() { appel?.cancel() }
-    private data class RecuCV(val recu: Boolean = false, val taille: Long = 0)
 }

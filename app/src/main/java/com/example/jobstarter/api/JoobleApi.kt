@@ -62,11 +62,11 @@ fun correspondType(offre: Offre, type: String): Boolean {
 
 object OffresDemonstration {
     val offres = listOf(
-        Offre("demo:1", "Stage développeur Android Kotlin", "Atlas Numérique (fictif)", "Casablanca", "Offre fictive : participer à une application Android en Kotlin, travailler avec une équipe et découvrir les tests. Stage de 4 à 6 mois.", "Stage", "Informatique", demonstration = true),
-        Offre("demo:2", "Développeur Java débutant", "Rabat Logiciels (fictif)", "Rabat", "Offre fictive : développement Java et Spring Boot, bases de données relationnelles et maintenance d'applications.", "Temps plein", "Informatique", demonstration = true),
-        Offre("demo:3", "Stage ingénieur méthodes", "Industrie Tanger (fictif)", "Tanger", "Offre fictive : analyse des processus industriels, amélioration continue et suivi des indicateurs.", "Stage", "Industrie", demonstration = true),
-        Offre("demo:4", "Assistant commercial", "Commerce Agadir (fictif)", "Agadir", "Offre fictive : suivi des clients et préparation des propositions commerciales.", "Contrat", "Commerce", demonstration = true),
-        Offre("demo:5", "Stage analyste financier", "Finance Marrakech (fictif)", "Marrakech", "Offre fictive : analyse financière et préparation de tableaux de bord.", "Stage", "Finance", demonstration = true),
-        Offre("demo:6", "Assistant ressources humaines", "Talents Fès (fictif)", "Fès", "Offre fictive : suivi administratif et accompagnement des collaborateurs.", "Temps partiel", "Ressources humaines", demonstration = true)
+        Offre("demo:1", "Stage développeur Android Kotlin", "Atlas Numérique (fictif)", "Casablanca", "Offre fictive : participer à une application Android en Kotlin, travailler avec une équipe et découvrir les tests. Stage de 4 à 6 mois.", "Stage", "Informatique"),
+        Offre("demo:2", "Développeur Java débutant", "Rabat Logiciels (fictif)", "Rabat", "Offre fictive : développement Java et Spring Boot, bases de données relationnelles et maintenance d'applications.", "Temps plein", "Informatique"),
+        Offre("demo:3", "Stage ingénieur méthodes", "Industrie Tanger (fictif)", "Tanger", "Offre fictive : analyse des processus industriels, amélioration continue et suivi des indicateurs.", "Stage", "Industrie"),
+        Offre("demo:4", "Assistant commercial", "Commerce Agadir (fictif)", "Agadir", "Offre fictive : suivi des clients et préparation des propositions commerciales.", "Contrat", "Commerce"),
+        Offre("demo:5", "Stage analyste financier", "Finance Marrakech (fictif)", "Marrakech", "Offre fictive : analyse financière et préparation de tableaux de bord.", "Stage", "Finance"),
+        Offre("demo:6", "Assistant ressources humaines", "Talents Fès (fictif)", "Fès", "Offre fictive : suivi administratif et accompagnement des collaborateurs.", "Temps partiel", "Ressources humaines")
     )
 }
